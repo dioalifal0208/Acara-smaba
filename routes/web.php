@@ -104,7 +104,6 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::delete('/participants/bulk-delete', [ParticipantController::class, 'bulkDestroy'])->name('participants.bulk-destroy');
     Route::get('/participants/{participant}', [ParticipantController::class, 'show'])->whereNumber('participant')->name('participants.show');
     Route::put('/participants/{participant}', [ParticipantController::class, 'update'])->name('participants.update');
-    Route::post('/participants/{participant}/qr/regenerate', [ParticipantController::class, 'regenerateQrToken'])->name('participants.qr.regenerate');
     Route::put('/participants/{participant}/password', [ParticipantController::class, 'updatePassword'])->name('participants.password.update');
     Route::get('/participants/{participant}/face-history', [ParticipantController::class, 'faceHistory'])->name('participants.face-history');
     Route::get('/participants/{participant}/leave-history', [AdminLeaveController::class, 'participantHistory'])->name('participants.leave-history');
@@ -146,11 +145,6 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::put('/admin/attendances/{attendance}', [AttendanceController::class, 'manualUpdate'])->name('admin.attendances.update');
     Route::delete('/admin/attendances/{attendance}', [AttendanceController::class, 'manualDestroy'])->name('admin.attendances.destroy');
 
-    // Scanner routes (Admin only)
-    Route::get('/scanner', [AttendanceController::class, 'scanner'])->name('scanner');
-    Route::post('/scan', [AttendanceController::class, 'scan'])->name('scan');
-    Route::post('/api/scan', [AttendanceController::class, 'apiScan'])->name('api.scan');
-
     // Settings routes
     Route::get('/admin/settings', [SettingController::class, 'edit'])->name('admin.settings');
     Route::post('/admin/settings', [SettingController::class, 'update'])->name('admin.settings.update');
@@ -178,7 +172,7 @@ Route::middleware(['auth', 'verified', 'role:participant'])->group(function () {
         ]);
     })->name('participant.dashboard');
 
-    // Participant Face Registration & Scanner
+    // Participant Face Registration
     Route::get('/participant/face-registration', function () {
         return Inertia::render('Participant/FaceRegistration', [
             'participant' => auth()->user()->participant,
@@ -193,12 +187,6 @@ Route::middleware(['auth', 'verified', 'role:participant'])->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    // QR pribadi peserta: hanya admin atau peserta pemiliknya (dicek di ParticipantController).
-    // Isi QR = token presensi, jadi tidak boleh bisa diambil publik.
-    Route::get('/participants/{participant}/qr', [ParticipantController::class, 'qrCode'])->name('participants.qr');
-    Route::get('/participants/{participant}/download-svg', [ParticipantController::class, 'downloadSvg'])->name('participants.download.svg');
-    Route::get('/participants/{participant}/download-png', [ParticipantController::class, 'downloadPng'])->name('participants.download.png');
-
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -217,8 +205,8 @@ Route::post('/self-checkin/{token}', [SelfCheckInController::class, 'submitForm'
 // Public Holidays API
 Route::get('/api/holidays', [HolidayController::class, 'index'])->middleware('throttle:120,1')->name('api.holidays');
 
-// Presensi wajah hanya lewat aplikasi Android (POST /api/v1/attendance); website tidak lagi
-// menyediakan presensi wajah. Presensi web: scan QR workcode (self check-in) & scan QR peserta.
+// Presensi wajah melalui aplikasi Android (POST /api/v1/attendance), dan presensi mandiri
+// acara melalui scan Master QR yang disediakan admin (/self-checkin/{token}).
 
 // File pribadi (/files/{type}/{id}) ada di routes/files.php: tanpa session, lihat bootstrap/app.php.
 

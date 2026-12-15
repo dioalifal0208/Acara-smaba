@@ -66,7 +66,7 @@ export default function ReportIndex({
     const isDaily = selectedWorkcode?.kategori === 'harian';
     const singleAttendance = selectedWorkcode?.kategori === 'workcode';
 
-    // Presensi dari Android/scanner masuk terus: segarkan rekap di latar belakang, kecuali saat
+    // Presensi dari Android dan self check-in masuk terus: segarkan rekap di latar belakang, kecuali saat
     // dialog terbuka (agar form ubah tidak tertimpa).
     const dialogOpen = editOpen || logsOpen || calendarOpen || proof !== null || actionsFor !== null || markPresentFor !== null;
     useEffect(() => {

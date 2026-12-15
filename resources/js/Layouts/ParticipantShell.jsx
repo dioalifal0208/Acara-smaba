@@ -2,10 +2,8 @@ import { appUrl } from '@/lib/appUrl';
 import { cx } from '@/ui';
 import ThemeMenu from '@/ui/ThemeMenu';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import MyQrDialog from '@/Components/MyQrDialog';
 import { Link, usePage } from '@inertiajs/react';
-import { FileClock, Home, LogOut, QrCode, UserRound } from 'lucide-react';
-import { useState } from 'react';
+import { FileClock, Home, LogOut, UserRound } from 'lucide-react';
 
 const NAV = [
     { route: 'participant.dashboard', label: 'Beranda', icon: Home },
@@ -19,7 +17,6 @@ const NAV = [
 export default function ParticipantShell({ header, children }) {
     const { auth } = usePage().props;
     const user = auth.user;
-    const [qrOpen, setQrOpen] = useState(false);
 
     return (
         <div className="flex min-h-dvh flex-col bg-app text-ink">
@@ -57,9 +54,9 @@ export default function ParticipantShell({ header, children }) {
                 &copy; {new Date().getFullYear()} E-Presensi SMA Negeri 1 Babat
             </footer>
 
-            {/* HP: menu utama di bawah, terjangkau ibu jari. QR pribadi ikut di sini karena paling sering dibuka di meja scanner. */}
+            {/* HP: menu utama di bawah, terjangkau ibu jari. */}
             <nav
-                className={cx('fixed inset-x-0 bottom-0 z-30 grid border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden', user.participant_id ? 'grid-cols-3' : 'grid-cols-2')}
+                className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden"
                 aria-label="Menu peserta"
             >
                 {NAV.map((item) => {
@@ -77,15 +74,7 @@ export default function ParticipantShell({ header, children }) {
                         </Link>
                     );
                 })}
-                {user.participant_id && (
-                    <button type="button" onClick={() => setQrOpen(true)} className="flex h-16 flex-col items-center justify-center gap-1 text-xs text-ink-2">
-                        <QrCode className="h-5 w-5" aria-hidden="true" />
-                        QR saya
-                    </button>
-                )}
             </nav>
-
-            {user.participant_id && <MyQrDialog open={qrOpen} onClose={() => setQrOpen(false)} participantId={user.participant_id} name={user.name} />}
         </div>
     );
 }

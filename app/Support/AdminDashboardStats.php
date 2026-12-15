@@ -16,10 +16,13 @@ class AdminDashboardStats
 {
     private const METHOD_LABELS = [
         'wajah' => 'Wajah',
-        'qr_peserta' => 'QR Peserta',
         'tanda_tangan' => 'Tanda Tangan',
         'manual' => 'Manual',
         'otomatis' => 'Otomatis',
+    ];
+
+    private const LEGACY_METHOD_LABELS = [
+        'qr_peserta' => 'QR Peserta',
     ];
 
     /**
@@ -169,7 +172,9 @@ class AdminDashboardStats
                 'workcode' => $attendance->workcode?->nama_workcode,
                 'waktu' => $attendance->waktu_hadir?->format('H:i'),
                 'pulang' => $attendance->waktu_pulang?->format('H:i'),
-                'metode' => self::METHOD_LABELS[$attendance->attendance_method ?: 'wajah'] ?? 'Lainnya',
+                'metode' => self::METHOD_LABELS[$attendance->attendance_method ?: 'wajah']
+                    ?? self::LEGACY_METHOD_LABELS[$attendance->attendance_method ?? '']
+                    ?? 'Lainnya',
                 'terlambat' => (bool) $attendance->workcode?->isLateAt($attendance->waktu_hadir),
             ])
             ->all();

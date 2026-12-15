@@ -20,21 +20,34 @@ class AttendanceDateConsistencyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_scanner_does_not_record_checkout_on_yesterdays_row(): void
+    public function test_mobile_attendance_does_not_record_checkout_on_yesterdays_row(): void
     {
+        config(['attendance.location_integrity.require_signals' => false]);
         Carbon::setTestNow('2026-10-20 07:15:00');
         $workcode = $this->dailyWorkcode();
-        $participant = $this->participant();
+        $descriptor = array_fill(0, 128, 0.1);
+        $participant = Participant::create([
+            'nama' => 'Budi',
+            'nis_nip' => Str::uuid()->toString(),
+            'face_descriptor' => [$descriptor],
+            'face_status' => 'approved',
+        ]);
         $yesterday = $this->manualRow($workcode, $participant, '2026-10-19');
 
-        $this->actingAs($this->admin())
-            ->postJson(route('scan'), ['qr_token' => $participant->qr_token])
-            ->assertOk()
-            ->assertJsonPath('status', 'success')
-            ->assertJsonPath('message', 'Presensi berhasil dicatat!');
+        Sanctum::actingAs(
+            User::factory()->create(['role' => 'participant', 'participant_id' => $participant->id]),
+            ['role:participant']
+        );
+
+        $this->postJson('/api/v1/attendance', [
+            'installation_id' => Str::uuid()->toString(),
+            'face_descriptor' => $descriptor,
+        ], ['Idempotency-Key' => Str::uuid()->toString()])
+            ->assertCreated()
+            ->assertJsonPath('status', 'success');
 
         $this->assertNull($yesterday->fresh()->waktu_pulang);
-        $this->assertDatabaseHas('attendances', ['participant_id' => $participant->id, 'tanggal' => '2026-10-20', 'attendance_method' => 'qr_peserta']);
+        $this->assertDatabaseHas('attendances', ['participant_id' => $participant->id, 'tanggal' => '2026-10-20', 'attendance_method' => 'wajah']);
     }
 
     public function test_individual_recap_groups_rows_by_tanggal(): void
@@ -115,7 +128,7 @@ class AttendanceDateConsistencyTest extends TestCase
 
     private function participant(): Participant
     {
-        return Participant::create(['nama' => 'Budi', 'nis_nip' => Str::uuid()->toString(), 'qr_token' => Str::uuid()->toString()]);
+        return Participant::create(['nama' => 'Budi', 'nis_nip' => Str::uuid()->toString()]);
     }
 
     private function admin(): User

@@ -25,7 +25,7 @@ class SelfCheckInController extends Controller
         'not_started' => 'Sesi presensi workcode ini belum dimulai.',
         'inactive' => 'Presensi workcode ini sedang dinonaktifkan sementara oleh panitia.',
         'closed_by_selection' => 'Presensi workcode ini ditutup karena ada workcode aktif lain yang pesertanya sudah dipilih.',
-        'harian' => 'QR presensi mandiri hanya untuk workcode acara. Presensi Work From Office dilakukan lewat aplikasi PRESENSI SMABA, atau tunjukkan QR pribadi Anda kepada petugas scanner.',
+        'harian' => 'QR presensi mandiri hanya untuk workcode acara. Presensi Work From Office dilakukan lewat aplikasi PRESENSI SMABA.',
     ];
 
     /** Alasan yang bersifat sementara: halaman informasi memeriksa ulang dan kembali ke form bila workcode aktif lagi. */
@@ -41,7 +41,7 @@ class SelfCheckInController extends Controller
         $workcodeQrs = $activeWorkcodes->map(function (Workcode $workcode) use ($activeWorkcodes, $qrCodeService, $tokens) {
             $item = [
                 'workcode' => $workcode->only(['id', 'nama_workcode', 'kategori', 'tanggal', 'jam_aktif_mulai', 'jam_aktif_selesai', 'participants_count']),
-                // Presensi harian memakai QR pribadi/aplikasi; workcode terbuka ditutup saat ada workcode aktif berpeserta.
+                // Presensi harian memakai aplikasi; workcode terbuka ditutup saat ada workcode aktif berpeserta.
                 'unavailable_reason' => $this->closedReason($workcode, $activeWorkcodes),
                 'checkInUrl' => null,
                 'qrCodeSvg' => null,

@@ -409,41 +409,6 @@ class PhaseEAttendanceTest extends TestCase
             ->assertJson(['message' => 'Belum ada workcode yang aktif, jadi presensi sedang ditutup.']);
     }
 
-    public function test_admin_scan_qr_pribadi_harian_success()
-    {
-        $admin = User::factory()->create(['role' => 'admin']);
-        Sanctum::actingAs($admin, ['role:admin']);
-
-        $token = Str::uuid()->toString();
-        $participant = Participant::create(['nama' => 'Test', 'nis_nip' => '123', 'qr_token' => $token]);
-
-        $currentDay = now()->dayOfWeekIso;
-        Workcode::create([
-            'nama_workcode' => 'Harian Test Admin',
-            'kategori' => 'harian',
-            'is_active' => true,
-            'hari_aktif' => [$currentDay],
-            'jam_datang_mulai' => '00:00:00',
-            'jam_datang_selesai' => '23:59:59',
-            'jam_pulang_mulai' => '23:59:59',
-            'jam_pulang_selesai' => '23:59:59',
-            'latitude' => -6.1234,
-            'longitude' => 106.1234,
-            'radius_meters' => 1500,
-        ]);
-
-        $payload = [
-            'qr_token' => $token,
-            'latitude' => -6.1234,
-            'longitude' => 106.1234,
-        ];
-
-        $response = $this->postJson('/api/scan', $payload);
-
-        $response->assertStatus(200)
-            ->assertJson(['status' => 'success']);
-    }
-
     public function test_attendance_rejects_non_128_dimensional_input_as_model_mismatch(): void
     {
         $user = User::factory()->create(['role' => 'participant']);

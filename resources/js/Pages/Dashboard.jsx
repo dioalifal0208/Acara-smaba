@@ -5,7 +5,7 @@ import {
 } from '@/ui';
 import TrendChart from '@/ui/TrendChart';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Camera, CalendarClock, CheckCircle2, ChevronRight, FileCheck, MapPinOff, ScanFace, ImageUp } from 'lucide-react';
+import { CalendarClock, CheckCircle2, ChevronRight, FileCheck, MapPinOff, ScanFace, ImageUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const RELOAD_PROPS = ['boards', 'activeWorkcodes', 'fakeGpsBlockedToday', 'weekly', 'lateness', 'methods', 'recentAttendances', 'adminNotifications'];
@@ -40,7 +40,7 @@ export default function Dashboard({ boards = [], fakeGpsBlockedToday = 0, weekly
     const [updatedAt, setUpdatedAt] = useState(() => new Date());
     useEffect(() => setUpdatedAt(new Date()), [boards, recentAttendances]);
 
-    // Presensi dari aplikasi Android/scanner masuk terus: segarkan data di latar belakang.
+    // Presensi dari aplikasi Android dan self check-in masuk terus: segarkan data di latar belakang.
     useEffect(() => {
         const reload = () => backgroundReload({ only: RELOAD_PROPS, preserveScroll: true, preserveState: true });
         const interval = window.setInterval(reload, jitteredInterval(20000));
@@ -82,7 +82,6 @@ export default function Dashboard({ boards = [], fakeGpsBlockedToday = 0, weekly
                             ? `Presensi ${primary.nama}${others.length ? ` dan ${others.length} workcode aktif lainnya` : ''} · diperbarui ${clock(updatedAt)}`
                             : 'Belum ada workcode aktif hari ini.'
                     }
-                    actions={<Button variant="primary" icon={Camera} href={route('scanner')}>Buka Scanner</Button>}
                 />
 
                 {primary?.jadwal && <ScheduleStrip daily={primary.kategori === 'harian'} jadwal={primary.jadwal} />}
@@ -127,7 +126,7 @@ export default function Dashboard({ boards = [], fakeGpsBlockedToday = 0, weekly
                         <DataTable
                             caption="Presensi terbaru hari ini"
                             rows={recentAttendances}
-                            empty={<EmptyState title="Belum ada presensi hari ini" description="Presensi dari aplikasi Android, scanner, dan self check-in akan muncul di sini." />}
+                            empty={<EmptyState title="Belum ada presensi hari ini" description="Presensi dari aplikasi Android dan self check-in Master QR akan muncul di sini." />}
                             mobileCard={(row) => (
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">

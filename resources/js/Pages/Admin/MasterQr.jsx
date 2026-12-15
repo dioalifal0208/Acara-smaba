@@ -13,7 +13,7 @@ const MAX_TIMEOUT_MS = 2147483647;
 const ALL = 'all';
 
 const UNAVAILABLE_MESSAGES = {
-    harian: 'Presensi Work From Office dilakukan lewat QR pribadi peserta atau aplikasi, bukan QR presensi mandiri.',
+    harian: 'Presensi Work From Office dilakukan lewat aplikasi PRESENSI SMABA, bukan QR presensi mandiri.',
     closed_by_selection: 'Ditutup karena ada workcode aktif lain yang pesertanya sudah dipilih. Atur peserta workcode ini agar QR-nya bisa dipakai.',
 };
 

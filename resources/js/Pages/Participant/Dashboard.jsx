@@ -1,10 +1,9 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import LeaveRequestModal from '@/Components/LeaveRequestModal';
-import MyQrDialog from '@/Components/MyQrDialog';
 import SelfFaceRegistrationModal from '@/Components/SelfFaceRegistrationModal';
 import { Button, Card, PageHeader, StatusPill, cx } from '@/ui';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, FileClock, FilePlus2, Hourglass, QrCode, ScanFace, XCircle } from 'lucide-react';
+import { AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, FileClock, FilePlus2, Hourglass, ScanFace, XCircle } from 'lucide-react';
 import { useState } from 'react';
 
 /** Isi kartu wajah per status: ikon, warna ikon, judul, penjelasan, dan tombol (bila perlu). */
@@ -22,7 +21,6 @@ export default function ParticipantDashboard({ activeWorkcode, participant, toda
     const [leaveOpen, setLeaveOpen] = useState(() => typeof window !== 'undefined'
         && new URLSearchParams(window.location.search).get('izin') === '1' && leaveWorkcodes.length > 0);
     const [faceOpen, setFaceOpen] = useState(false);
-    const [qrOpen, setQrOpen] = useState(false);
 
     const face = FACE[participant?.face_status] ?? FACE.none;
     const FaceIcon = face.icon;
@@ -69,7 +67,6 @@ export default function ParticipantDashboard({ activeWorkcode, participant, toda
                         disabled={!leaveWorkcodes.length}
                     />
                     <ActionRow icon={FileClock} title="Riwayat izin" description="Status pengajuan Anda" href={route('leave.history')} />
-                    {participant && <ActionRow icon={QrCode} title="QR presensi saya" description="Ditunjukkan ke petugas scanner" onClick={() => setQrOpen(true)} />}
                 </Card>
             </div>
 
@@ -78,8 +75,6 @@ export default function ParticipantDashboard({ activeWorkcode, participant, toda
             )}
 
             {faceOpen && <SelfFaceRegistrationModal participant={participant} onClose={() => setFaceOpen(false)} />}
-
-            {participant && <MyQrDialog open={qrOpen} onClose={() => setQrOpen(false)} participantId={participant.id} name={participant.nama} />}
         </AuthenticatedLayout>
     );
 }

@@ -9,7 +9,7 @@ import {
 } from '@/Components/ParticipantBits';
 import { Button, Card, Checkbox, Field, Input, Section, Select, useConfirm, useToast } from '@/ui';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { AlertTriangle, ChevronLeft, Download, Printer, RotateCcw, ScanFace, Trash2 } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, RotateCcw, ScanFace, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const normalizeStatus = (status) => EMPLOYMENT_STATUSES.find((s) => s.toLowerCase() === (status || '').trim().toLowerCase()) ?? (status || '');
@@ -43,15 +43,6 @@ export default function ParticipantShow({ participant }) {
     const reloadParticipant = () => {
         router.reload({ only: ['participant'] });
         setHistoryKey((key) => key + 1);
-    };
-
-    const handleResetQr = async () => {
-        const confirmed = await confirm({
-            title: 'Buat QR baru?',
-            message: `QR lama milik ${participant.nama} tidak berlaku lagi di scanner. Gunakan bila QR diduga dipakai orang lain.`,
-            confirmText: 'Buat QR baru',
-        });
-        if (confirmed) router.post(route('participants.qr.regenerate', participant.id), {}, { preserveScroll: true });
     };
 
     const handleDelete = async () => {
@@ -117,8 +108,6 @@ export default function ParticipantShow({ participant }) {
                         </Section>
 
                         <EditSection participant={participant} />
-
-                        <QrSection participant={participant} onReset={handleResetQr} />
 
                         <PasswordSection participant={participant} />
                     </div>
@@ -194,47 +183,6 @@ export default function ParticipantShow({ participant }) {
                 />
             )}
         </AuthenticatedLayout>
-    );
-}
-
-function QrSection({ participant, onReset }) {
-    const qrUrl = `${route('participants.qr', participant.id)}?v=${encodeURIComponent(participant.qr_token ?? '')}`;
-
-    // Jendela cetak terpisah berisi satu kartu QR; tertutup sendiri setelah dialog cetak.
-    const handlePrint = () => {
-        const escape = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const printWindow = window.open('', '_blank', 'width=500,height=600');
-        printWindow.document.write(`<!DOCTYPE html><html><head><title>QR Code - ${escape(participant.nama)}</title>
-            <style>
-                * { margin: 0; padding: 0; box-sizing: border-box; }
-                body { font-family: -apple-system, BlinkMacSystemFont, Inter, 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-                .card { text-align: center; padding: 40px; border: 1px solid #dfe3df; border-radius: 16px; max-width: 400px; }
-                h2 { font-size: 20px; color: #1b1f1c; margin-bottom: 4px; }
-                p { font-size: 14px; color: #4b544e; margin-bottom: 20px; }
-                img { width: 280px; height: 280px; margin: 0 auto 16px; display: block; }
-                .school { font-size: 12px; color: #69716b; margin-top: 12px; }
-                @media print { .card { border: none; } }
-            </style></head><body>
-            <div class="card"><h2>${escape(participant.nama)}</h2><p>${escape(participant.nis_nip)}</p>
-            <img src="${route('participants.qr', participant.id)}" alt="QR Code" />
-            <div class="school">E-Presensi SMABA · SMA Negeri 1 Babat</div></div>
-            <script>window.onload = function () { setTimeout(function () { window.close(); }, 1500); window.print(); };<\/script>
-            </body></html>`);
-        printWindow.document.close();
-    };
-
-    return (
-        <Section title="QR presensi" description="Dipindai di Scanner admin.">
-            {/* QR selalu di atas putih agar tetap terbaca kamera di mode gelap. */}
-            <img src={qrUrl} alt={`QR presensi ${participant.nama}`} className="mx-auto h-48 w-48 rounded-lg border border-line bg-white p-2" />
-            <div className="mt-4 grid grid-cols-2 gap-2">
-                <Button icon={Download} onClick={() => window.open(route('participants.download.svg', participant.id), '_blank')}>Unduh</Button>
-                <Button icon={Printer} onClick={handlePrint}>Cetak</Button>
-            </div>
-            <Button variant="danger-outline" icon={RotateCcw} onClick={onReset} className="mt-2 w-full">
-                Buat QR baru
-            </Button>
-        </Section>
     );
 }
 

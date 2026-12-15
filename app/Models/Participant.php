@@ -9,7 +9,6 @@ use App\Support\PrivateFile;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class Participant extends Model
 {
@@ -77,7 +76,6 @@ class Participant extends Model
         'status',
         'tanggal_lahir',
         'jenis_kelamin',
-        'qr_token',
         'face_descriptor',
         'face_status',
         'photo_path',
@@ -99,8 +97,6 @@ class Participant extends Model
     protected $hidden = [
         'face_descriptor',
         'photo_path',
-        // Isi QR pribadi: siapa pun yang memegangnya bisa dipresensikan lewat scanner.
-        'qr_token',
         // Data pribadi untuk ID GTT/PTT; dikirim eksplisit hanya di halaman admin.
         'tanggal_lahir',
     ];
@@ -141,18 +137,9 @@ class Participant extends Model
         return PrivateFile::url('participant-photo', $this);
     }
 
-    /**
-     * Auto-generate QR token saat membuat peserta baru.
-     */
     protected static function boot()
     {
         parent::boot();
-
-        static::creating(function ($participant) {
-            if (empty($participant->qr_token)) {
-                $participant->qr_token = Str::uuid()->toString();
-            }
-        });
 
         // GTT/PTT tidak memakai NIP: nis_nip selalu ID khusus dari tanggal lahir & jenis kelamin.
         // ID lama dipertahankan selama awalannya masih cocok (nomor urut tidak berubah tiap disimpan);

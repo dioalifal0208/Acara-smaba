@@ -1,5 +1,5 @@
 import {
-    CalendarClock, Camera, FileBarChart, FileCheck, LayoutDashboard, MapPinOff, QrCode, Settings, Smartphone, UserRound, Users,
+    CalendarClock, FileBarChart, FileCheck, LayoutDashboard, MapPinOff, QrCode, Settings, Smartphone, UserRound, Users,
 } from 'lucide-react';
 
 /**
@@ -14,7 +14,6 @@ export const adminNavigation = [
         label: 'Hari ini',
         items: [
             { route: 'dashboard', match: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-            { route: 'scanner', match: 'scanner', label: 'Scanner', icon: Camera },
         ],
     },
     {

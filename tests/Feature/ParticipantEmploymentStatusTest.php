@@ -156,7 +156,7 @@ class ParticipantEmploymentStatusTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         // GTT lama: tanpa NIP, tanpa data lahir, tanpa akun (didaftarkan Agustus 2026).
         $id = DB::table('participants')->insertGetId([
-            'nama' => 'Guru Lama', 'nis_nip' => null, 'status' => 'GTT', 'qr_token' => 'qr-lama',
+            'nama' => 'Guru Lama', 'nis_nip' => null, 'status' => 'GTT',
             'created_at' => '2026-08-13 08:00:00', 'updated_at' => '2026-08-13 08:00:00',
         ]);
         $participant = Participant::findOrFail($id);

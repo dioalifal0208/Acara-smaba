@@ -89,7 +89,7 @@ function LocationStatus({ location, onRetry, disabled }) {
     );
 }
 
-const SELF_SERVICE_FALLBACK ='minta panitia memindai QR pribadi Anda di meja presensi';
+const SELF_SERVICE_FALLBACK = 'hubungi panitia atau admin untuk dicatat secara manual';
 
 /**
  * Layar saat HP ini terkunci untuk workcode ini.

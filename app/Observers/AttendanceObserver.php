@@ -7,7 +7,7 @@ use App\Models\Participant;
 use App\Services\FcmService;
 
 /**
- * Presensi yang tercatat/berubah di luar aplikasi Android (scanner web, self check-in, input
+ * Presensi yang tercatat/berubah di luar aplikasi Android (self check-in, input
  * manual admin, persetujuan izin) memicu push FCM `state_changed` (reason attendance) ke HP peserta,
  * agar tampilan aplikasi langsung diperbarui.
  *

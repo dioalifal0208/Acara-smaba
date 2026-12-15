@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\FaceHistory;
 use App\Models\Participant;
 use App\Models\User;
-use App\Services\QrCodeService;
 use App\Support\PrivateFile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,7 +50,7 @@ class ParticipantController extends Controller
     }
 
     /**
-     * Halaman detail peserta: edit data, QR, wajah, verifikasi, riwayat wajah, dan hapus.
+     * Halaman detail peserta: edit data, wajah, verifikasi, riwayat wajah, dan hapus.
      */
     public function show(Participant $participant)
     {
@@ -84,7 +83,6 @@ class ParticipantController extends Controller
             // Bahan ID khusus GTT/PTT (lihat Participant::staffIdPrefix).
             'tanggal_lahir' => $participant->tanggal_lahir?->toDateString(),
             'jenis_kelamin' => $participant->jenis_kelamin,
-            'qr_token' => $participant->qr_token,
             'has_face' => $participant->face_descriptor !== null,
             'face_status' => $participant->face_status,
             'photo_url' => $participant->photo_url,
@@ -299,7 +297,7 @@ class ParticipantController extends Controller
     }
 
     /**
-     * Simpan peserta baru — QR token otomatis di-generate via Model boot().
+     * Simpan peserta baru beserta akun loginnya.
      */
     public function store(Request $request)
     {
@@ -333,7 +331,6 @@ class ParticipantController extends Controller
             ])->withInput();
         }
 
-        // QR token di-generate otomatis oleh Participant model boot()
         $participant = Participant::create($validated);
 
         $this->syncParticipantUser($participant);
@@ -459,16 +456,6 @@ class ParticipantController extends Controller
     }
 
     /**
-     * QR pribadi berisi token presensi: hanya admin atau peserta pemiliknya yang boleh melihat.
-     */
-    private function authorizeQrAccess(Participant $participant): void
-    {
-        $user = auth()->user();
-
-        abort_unless($user && ($user->role === 'admin' || (int) $user->participant_id === $participant->id), 403);
-    }
-
-    /**
      * Admin mengganti password akun login peserta: reset ke NIS/NIP (password awal) atau password baru.
      * Tidak ada reset mandiri lewat email, jadi ini satu-satunya jalan bila peserta lupa password.
      * Opsional: cabut semua sesi (token aplikasi Android dan sesi web) agar login ulang dengan password baru.
@@ -512,76 +499,6 @@ class ParticipantController extends Controller
             : "Password {$participant->nama} berhasil diganti.";
 
         return back()->with('success', $logout ? "{$message} Semua sesi login dikeluarkan." : $message);
-    }
-
-    /**
-     * Ganti token QR peserta (mis. bila QR diduga bocor). QR lama langsung tidak berlaku di scanner.
-     */
-    public function regenerateQrToken(Participant $participant)
-    {
-        $participant->forceFill(['qr_token' => Str::uuid()->toString()])->save();
-
-        return redirect()->back()->with('success', "QR {$participant->nama} berhasil direset. QR lama tidak berlaku lagi.");
-    }
-
-    /**
-     * Generate & tampilkan QR code SVG untuk peserta (inline view).
-     */
-    public function qrCode(Participant $participant, QrCodeService $qrCodeService)
-    {
-        $this->authorizeQrAccess($participant);
-
-        $svg = $qrCodeService->generate($participant->qr_token, 400);
-
-        return response($svg, 200, [
-            'Content-Type' => 'image/svg+xml',
-            'Cache-Control' => 'private, no-store',
-        ]);
-    }
-
-    /**
-     * Download QR code sebagai SVG file (dengan label nama).
-     */
-    public function downloadSvg(Participant $participant, QrCodeService $qrCodeService)
-    {
-        $this->authorizeQrAccess($participant);
-
-        $svg = $qrCodeService->generateWithLabel(
-            $participant->qr_token,
-            $participant->nama,
-            $participant->nis_nip,
-            400
-        );
-
-        $filename = 'QR_'.Str::slug($participant->nama).'_'.$participant->nis_nip.'.svg';
-
-        return response($svg, 200, [
-            'Content-Type' => 'image/svg+xml',
-            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
-        ]);
-    }
-
-    /**
-     * Download QR code sebagai PNG file.
-     * Fallback ke SVG jika Imagick tidak tersedia.
-     */
-    public function downloadPng(Participant $participant, QrCodeService $qrCodeService)
-    {
-        $this->authorizeQrAccess($participant);
-
-        $png = $qrCodeService->generatePng($participant->qr_token, 400);
-
-        if ($png) {
-            $filename = 'QR_'.Str::slug($participant->nama).'_'.$participant->nis_nip.'.png';
-
-            return response($png, 200, [
-                'Content-Type' => 'image/png',
-                'Content-Disposition' => 'attachment; filename="'.$filename.'"',
-            ]);
-        }
-
-        // Fallback ke SVG download jika PNG tidak bisa di-generate
-        return $this->downloadSvg($participant, $qrCodeService);
     }
 
     /**

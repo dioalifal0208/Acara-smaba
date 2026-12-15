@@ -67,10 +67,10 @@ const CONTENT = {
     harian: {
         icon: IdCard,
         tone: 'text-status-izin',
-        title: 'Gunakan presensi Work From Office',
+        title: 'Gunakan aplikasi PRESENSI SMABA',
         steps: [
             'Presensi Work From Office tidak memakai QR presensi mandiri.',
-            'Presensi lewat aplikasi PRESENSI SMABA di HP, atau tunjukkan QR pribadi Anda kepada petugas.',
+            'Lakukan presensi melalui Face Recognition di aplikasi PRESENSI SMABA pada HP Anda.',
         ],
     },
 };

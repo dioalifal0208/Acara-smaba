@@ -3,8 +3,8 @@
 namespace App\Support;
 
 /**
- * Aturan tunggal pencocokan wajah untuk SEMUA jalur presensi:
- * web peserta (1:1), scanner admin (1:N) dan aplikasi Android (POST /api/v1/attendance).
+ * Aturan tunggal pencocokan wajah untuk pencocokan 1:1 pada sistem presensi
+ * (aplikasi Android POST /api/v1/attendance).
  *
  * Model kanonik: face-api.js 0.22.2 FaceRecognitionNet (dlib ResNet-34), 128-d. Web memakai
  * face-api.js, Android memakai hasil konversi TFLite di docs/android/face-parity/models.

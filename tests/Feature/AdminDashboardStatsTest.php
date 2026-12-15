@@ -31,7 +31,7 @@ class AdminDashboardStatsTest extends TestCase
         $budi = $this->participant('Budi Santoso');
         $sari = $this->participant('Sari');
         $this->attend($workcode, $budi, '2026-10-20 07:05:00', 'wajah');
-        $this->attend($workcode, $sari, '2026-10-20 07:40:00', 'qr_peserta');
+        $this->attend($workcode, $sari, '2026-10-20 07:40:00', 'tanda_tangan');
         $this->attend($workcode, $budi, '2026-10-18 07:10:00', 'wajah');
         // Di luar 7 hari dan status bukan hadir tidak dihitung.
         $this->attend($workcode, $budi, '2026-10-10 07:00:00', 'wajah');
@@ -54,11 +54,12 @@ class AdminDashboardStatsTest extends TestCase
                 ->where('lateness.4.late', 0)
                 ->where('methods.0.key', 'wajah')
                 ->where('methods.0.value', 1)
+                ->where('methods.1.key', 'tanda_tangan')
                 ->where('methods.1.value', 1)
                 ->has('recentAttendances', 2)
                 ->where('recentAttendances.0.nama', 'Sari')
                 ->where('recentAttendances.0.waktu', '07:40')
-                ->where('recentAttendances.0.metode', 'QR Peserta'));
+                ->where('recentAttendances.0.metode', 'Tanda Tangan'));
     }
 
     public function test_daily_kpi_counts_only_present_today(): void
@@ -127,34 +128,6 @@ class AdminDashboardStatsTest extends TestCase
                 ->missing('phpVersion'));
     }
 
-    public function test_scanner_stats_use_today_presence(): void
-    {
-        Carbon::setTestNow('2026-10-20 10:30:00');
-        $workcode = Workcode::create(['nama_workcode' => 'Harian', 'kategori' => 'harian', 'is_active' => true]);
-
-        $budi = $this->participant('Budi');
-        $sari = $this->participant('Sari');
-        $andi = $this->participant('Andi');
-        $this->attend($workcode, $budi, '2026-10-19 07:00:00', 'wajah');
-        $this->attend($workcode, $sari, '2026-10-20 08:30:00', 'manual', 'lupa_absen');
-
-        $admin = User::factory()->create(['role' => 'admin']);
-
-        $this->actingAs($admin)
-            ->get(route('scanner'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('initialStats.total', 3)
-                ->where('initialStats.hadir', 0)
-                ->where('initialStats.belum', 3));
-
-        $this->actingAs($admin)
-            ->postJson(route('scan'), ['qr_token' => $andi->qr_token])
-            ->assertOk()
-            ->assertJsonPath('stats.total', 3)
-            ->assertJsonPath('stats.hadir', 1)
-            ->assertJsonPath('stats.belum', 2);
-    }
-
     public function test_dashboard_board_carries_todays_schedule(): void
     {
         Carbon::setTestNow('2026-10-20 10:30:00'); // Selasa
@@ -179,36 +152,11 @@ class AdminDashboardStatsTest extends TestCase
                 ->where('boards.0.jadwal.pulang_mulai', '15:30'));
     }
 
-    public function test_scanner_accepts_a_typed_nip_when_the_qr_cannot_be_read(): void
-    {
-        Carbon::setTestNow('2026-10-20 10:30:00');
-        $workcode = Workcode::create(['nama_workcode' => 'Harian', 'kategori' => 'harian', 'is_active' => true]);
-        $andi = $this->participant('Andi');
-        $admin = User::factory()->create(['role' => 'admin']);
-
-        $this->actingAs($admin)
-            ->postJson(route('scan'), ['nis_nip' => '  '.$andi->nis_nip.' '])
-            ->assertOk()
-            ->assertJsonPath('participant.id', $andi->id)
-            ->assertJsonPath('board.total', 1)
-            ->assertJsonPath('stats.hadir', 1);
-
-        $this->assertSame('manual', Attendance::where('participant_id', $andi->id)->value('attendance_method'));
-
-        $this->actingAs($admin)
-            ->postJson(route('scan'), ['nis_nip' => 'tidak-ada'])
-            ->assertNotFound()
-            ->assertJsonPath('status', 'error');
-
-        $this->actingAs($admin)->postJson(route('scan'), [])->assertUnprocessable();
-    }
-
     private function participant(string $name): Participant
     {
         return Participant::create([
             'nama' => $name,
             'nis_nip' => Str::uuid()->toString(),
-            'qr_token' => Str::uuid()->toString(),
         ]);
     }
 

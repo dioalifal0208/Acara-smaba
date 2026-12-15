@@ -6,7 +6,6 @@ use App\Models\Participant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -25,8 +24,7 @@ class DefaultPasswordChangeTest extends TestCase
             ->assertRedirect(route('participant.dashboard', absolute: false));
 
         $this->get(route('participant.dashboard'))->assertRedirect(route('profile.edit'));
-        // QR pribadi (bisa dipakai titip absen lewat Scanner) dan pengajuan izin ikut tertutup.
-        $this->get(route('participants.qr', $user->participant_id))->assertRedirect(route('profile.edit'));
+        $this->get(route('leave.history'))->assertRedirect(route('profile.edit'));
         $this->post(route('leave.store'))->assertRedirect(route('profile.edit'));
 
         $this->get(route('profile.edit'))->assertOk()
@@ -80,13 +78,13 @@ class DefaultPasswordChangeTest extends TestCase
         $user = $this->participant(self::NIP);
 
         $this->actingAs($user)
-            ->getJson(route('participants.qr', $user->participant_id))
+            ->getJson(route('leave.history'))
             ->assertForbidden();
     }
 
     private function participant(string $password): User
     {
-        $participant = Participant::create(['nama' => 'Budi', 'nis_nip' => self::NIP, 'status' => 'PNS', 'qr_token' => Str::uuid()->toString()]);
+        $participant = Participant::create(['nama' => 'Budi', 'nis_nip' => self::NIP, 'status' => 'PNS']);
 
         // Participant::saving bisa sudah membuat akun; pakai akun itu bila ada.
         $user = User::where('participant_id', $participant->id)->first()

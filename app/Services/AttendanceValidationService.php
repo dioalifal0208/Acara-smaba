@@ -11,8 +11,8 @@ use Illuminate\Validation\ValidationException;
 class AttendanceValidationService
 {
     /**
-     * Tolak presensi bila workcode tidak ada atau tidak sedang aktif. Dipakai Scanner admin, aplikasi
-     * Android, dan pengajuan izin Android; larangan QR mandiri untuk Work From Office ditangani
+     * Tolak presensi bila workcode tidak ada atau tidak sedang aktif. Dipakai aplikasi
+     * Android dan pengajuan izin Android; larangan QR mandiri untuk Work From Office ditangani
      * SelfCheckInController (closedReason 'harian').
      */
     public function validateWorkcodeActive(?Workcode $workcode): void

@@ -60,35 +60,30 @@ class PublicEndpointsHardeningTest extends TestCase
         $this->getJson('/api/participants/search?query=Peserta')->assertNotFound();
     }
 
-    public function test_personal_qr_is_only_for_admin_or_owner(): void
-    {
-        [$participant, $owner] = $this->participantUser();
-        [, $other] = $this->participantUser(['nama' => 'Lain', 'nis_nip' => '2']);
-        $admin = User::factory()->create(['role' => 'admin']);
-
-        $routes = ['participants.qr', 'participants.download.svg', 'participants.download.png'];
-
-        foreach ($routes as $routeName) {
-            $this->get(route($routeName, $participant))->assertRedirect(); // tamu -> login
-        }
-
-        foreach ($routes as $routeName) {
-            $url = route($routeName, $participant);
-            $this->actingAs($other)->get($url)->assertForbidden();
-            $this->actingAs($owner)->get($url)->assertOk();
-            $this->actingAs($admin)->get($url)->assertOk();
-        }
-    }
-
-    public function test_admin_can_reset_participant_qr_token(): void
+    public function test_scanner_and_personal_qr_endpoints_are_removed(): void
     {
         [$participant] = $this->participantUser();
-        $oldToken = $participant->qr_token;
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $this->actingAs($admin)->post(route('participants.qr.regenerate', $participant))->assertRedirect();
+        foreach ([
+            'scanner',
+            'scan',
+            'api.scan',
+            'participants.qr',
+            'participants.download.svg',
+            'participants.download.png',
+            'participants.qr.regenerate',
+        ] as $routeName) {
+            $this->assertFalse(Route::has($routeName), "Route {$routeName} should be removed.");
+        }
 
-        $this->assertNotSame($oldToken, $participant->fresh()->qr_token);
+        $this->actingAs($admin)->get('/scanner')->assertNotFound();
+        $this->actingAs($admin)->postJson('/scan', ['nis_nip' => $participant->nis_nip])->assertNotFound();
+        $this->actingAs($admin)->postJson('/api/scan', ['nis_nip' => $participant->nis_nip])->assertNotFound();
+        $this->actingAs($admin)->get("/participants/{$participant->id}/qr")->assertNotFound();
+        $this->actingAs($admin)->get("/participants/{$participant->id}/download-svg")->assertNotFound();
+        $this->actingAs($admin)->get("/participants/{$participant->id}/download-png")->assertNotFound();
+        $this->actingAs($admin)->post("/participants/{$participant->id}/qr/regenerate")->assertNotFound();
     }
 
     public function test_participant_serialization_never_contains_qr_token(): void
@@ -132,7 +127,6 @@ class PublicEndpointsHardeningTest extends TestCase
         ])->assertOk()->assertJsonPath('status', 'success');
 
         $this->assertSame(['id', 'nama', 'nis_nip', 'status'], array_keys($response->json('participant')));
-        $this->assertStringNotContainsString($participant->qr_token, $response->getContent());
         $this->assertStringNotContainsString('198001012006041001', $response->getContent());
     }
 

@@ -2,24 +2,19 @@ import LoginModal from '@/Components/LoginModal';
 import { appUrl } from '@/lib/appUrl';
 import { Button } from '@/ui';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { CheckCircle2, Download, LogIn, MapPin, QrCode, ScanFace, Smartphone, UserSquare2 } from 'lucide-react';
+import { CheckCircle2, Download, LogIn, MapPin, QrCode, ScanFace, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 
 const METHODS = [
     {
         icon: Smartphone,
         title: 'Aplikasi PRESENSI SMABA',
-        body: 'Untuk presensi Work From Office datang dan pulang. Wajah dan lokasi diperiksa otomatis saat Anda berada di area sekolah.',
+        body: 'Untuk presensi Work From Office datang dan pulang maupun kegiatan. Wajah dan lokasi diperiksa otomatis saat Anda berada di area sekolah.',
     },
     {
         icon: QrCode,
-        title: 'QR acara',
-        body: 'Untuk rapat, upacara, dan acara sekolah lainnya. Pindai QR yang ditampilkan panitia, pilih nama, lalu tanda tangan di HP.',
-    },
-    {
-        icon: UserSquare2,
-        title: 'QR pribadi',
-        body: 'Tunjukkan QR pribadi Anda ke petugas scanner. QR bisa dilihat setelah masuk di web.',
+        title: 'QR acara (Master QR)',
+        body: 'Untuk rapat, upacara, dan acara sekolah lainnya. Pindai QR yang disediakan admin/panitia, pilih nama, lalu tanda tangan di HP.',
     },
 ];
 
@@ -90,7 +85,7 @@ export default function Welcome({ apkUrl = null }) {
                     </section>
 
                     <InfoSection title="Cara presensi" id="cara">
-                        <ul className="grid gap-8 sm:grid-cols-3">
+                        <ul className="grid gap-8 sm:grid-cols-2">
                             {METHODS.map(({ icon: Icon, title, body }) => (
                                 <li key={title}>
                                     <Icon className="h-6 w-6 text-accent" strokeWidth={1.75} aria-hidden="true" />
